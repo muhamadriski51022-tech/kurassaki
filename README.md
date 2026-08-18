@@ -1,0 +1,2 @@
+# kurassaki
+sebuah aplikasi kependidikan
