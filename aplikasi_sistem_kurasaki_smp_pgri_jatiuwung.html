@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi KURASAKI - SMP PGRI Jatiuwung TA 2026/2027</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for KPI Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SheetJS for Excel Import/Export Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Print Styling */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: #fff !important; color: #000 !important; }
+            .print-card { border: 1px solid #ccc !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-brand-800 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-2 rounded-lg text-brand-800 font-bold flex items-center justify-center">
+                    <i data-lucide="leaf" class="w-6 h-6 text-brand-600"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">KURASAKI</h1>
+                    <p class="text-xs text-brand-200">SMP PGRI JATIUWUNG • TA 2026/2027</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs sm:text-sm">
+                <span class="bg-brand-900/60 text-brand-100 px-3 py-1.5 rounded-full border border-brand-600 flex items-center gap-1.5">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> Semester Ganjil 2026
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6">
+
+        <!-- Sidebar Navigation -->
+        <aside class="w-full md:w-64 shrink-0 no-print">
+            <nav class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 space-y-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard & KPI
+                </button>
+                <button onclick="switchTab('siswa')" id="nav-siswa" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="users" class="w-4 h-4"></i> Data Siswa & Rombel
+                </button>
+                <button onclick="switchTab('logbook')" id="nav-logbook" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Audit & Logbook Sampah
+                </button>
+                <button onclick="switchTab('byo')" id="nav-byo" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="cup-soda" class="w-4 h-4"></i> Penilaian BYO Individu
+                </button>
+                <button onclick="switchTab('pbl')" id="nav-pbl" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="folder-git2" class="w-4 h-4"></i> Proyek PBL (10 Mapel)
+                </button>
+                <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Laporan Bulanan & Cetak
+                </button>
+            </nav>
+
+            <!-- Quick Info Box -->
+            <div class="mt-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-800 space-y-2">
+                <div class="font-semibold flex items-center gap-1.5 text-emerald-900">
+                    <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i> Info Rombel Sekolah
+                </div>
+                <p>Total Rombel: <strong class="text-emerald-900">16 Kelas</strong></p>
+                <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+                    <li>Kelas 7: 7 Kelas (7A - 7G)</li>
+                    <li>Kelas 8: 5 Kelas (8A - 8E)</li>
+                    <li>Kelas 9: 4 Kelas (9A - 9D)</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0">
+
+            <!-- TAB 1: DASHBOARD & KPI -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Dashboard Evaluasi Program KURASAKI</h2>
+                            <p class="text-sm text-slate-500">Ringkasan Capaian KPI Reduksi Sampah & Partisipasi BYO Siswa</p>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                            Target Sem: Reduksi 30%-50% | BYO ≥90%
+                        </span>
+                    </div>
+
+                    <!-- KPI Cards (Simplified: Waste Reduction & BYO Participation Only) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- KPI Card 1: Reduksi Sampah -->
+                        <div class="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-xl p-5 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-emerald-100 text-xs font-medium uppercase tracking-wider">KPI 1: Reduksi Sampah Harian</p>
+                                <h3 id="kpi-reduksi-val" class="text-3xl font-extrabold mt-1">38.5%</h3>
+                                <p class="text-xs text-emerald-100 mt-1">Penurunan volume sampah plastik & food waste</p>
+                            </div>
+                            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <i data-lucide="trending-down" class="w-8 h-8 text-white"></i>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 2: Partisipasi BYO -->
+                        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl p-5 shadow-sm flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-100 text-xs font-medium uppercase tracking-wider">KPI 2: Partisipasi BYO Siswa</p>
+                                <h3 id="kpi-byo-val" class="text-3xl font-extrabold mt-1">92.4%</h3>
+                                <p class="text-xs text-blue-100 mt-1">Siswa konsisten membawa Tumbler & Wadah Bekal</p>
+                            </div>
+                            <div class="p-3 bg-white/20 rounded-xl backdrop-blur-sm">
+                                <i data-lucide="cup-soda" class="w-8 h-8 text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Visual Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-4 text-sm flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-600"></i> Tren Reduksi Sampah Bulanan (%)
+                        </h3>
+                        <div class="h-64">
+                            <canvas id="chartReduksi"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                        <h3 class="font-bold text-slate-800 mb-4 text-sm flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i> Tingkat Partisipasi BYO per Tingkat Kelas
+                        </h3>
+                        <div class="h-64">
+                            <canvas id="chartBYO"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: DATA SISWA & ROMBEL -->
+            <section id="tab-siswa" class="tab-content space-y-6 hidden">
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Manajemen Data Siswa per Rombel</h2>
+                            <p class="text-sm text-slate-500">Kelola 16 Kelas dengan Rata-rata 30 Siswa & Wali Kelas</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="openImportModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition">
+                                <i data-lucide="file-up" class="w-4 h-4"></i> Import Excel Siswa
+                            </button>
+                            <button onclick="downloadTemplateExcel()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 border border-slate-300 transition">
+                                <i data-lucide="download" class="w-4 h-4"></i> Unduh Template Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Rombel Bar -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                        <div class="flex items-center gap-3 w-full md:w-auto">
+                            <label class="text-xs font-semibold uppercase text-slate-600 shrink-0">Pilih Rombel:</label>
+                            <select id="select-rombel-filter" onchange="renderSiswaTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-brand-500 w-full md:w-48">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div id="wali-kelas-badge" class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Wali Kelas: <strong id="nama-wali-kelas" class="text-slate-900">-</strong></span>
+                        </div>
+                        <button onclick="clearCurrentRombelSiswa()" class="text-rose-600 hover:text-rose-800 text-xs font-semibold border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Kosongkan Siswa Rombel Ini
+                        </button>
+                    </div>
+
+                    <!-- Siswa Data Table -->
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                        <table class="w-full text-left text-sm text-slate-600">
+                            <thead class="bg-slate-100 text-slate-700 uppercase text-xs font-semibold">
+                                <tr>
+                                    <th class="p-3 w-12 text-center">No</th>
+                                    <th class="p-3">NIS</th>
+                                    <th class="p-3">Nama Siswa</th>
+                                    <th class="p-3">Jenis Kelamin</th>
+                                    <th class="p-3">Rombel</th>
+                                    <th class="p-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-siswa" class="divide-y divide-slate-200 bg-white">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="siswa-empty-state" class="hidden p-8 text-center text-slate-400 text-sm">
+                        Belum ada data siswa untuk rombel ini. Gunakan fitur "Import Excel Siswa" untuk mengunggah data siswa.
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: AUDIT KEBERSIHAN & LOGBOOK SAMPAH HARIAN -->
+            <section id="tab-logbook" class="tab-content space-y-6 hidden">
+                <!-- Top Selector -->
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Audit Kebersihan & Logbook Sampah Harian</h2>
+                            <p class="text-sm text-slate-500">Input Audit Kebersihan & Logbook Pemilahan Sampah Per Hari (Senin - Jumat)</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <select id="logbook-rombel-select" onchange="loadLogbookData()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
+                                <!-- Populated dynamically -->
+                            </select>
+                            <input type="week" id="logbook-week-select" value="2026-W32" onchange="loadLogbookData()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Tabs Inside Logbook -->
+                    <div class="flex border-b border-slate-200 mb-6">
+                        <button onclick="switchLogbookSubTab('audit')" id="subtab-audit" class="py-2.5 px-4 font-medium text-sm border-b-2 border-brand-600 text-brand-600">
+                            1. Audit Kebersihan Kelas (Per Hari -> Kalkulasi 1 Minggu)
+                        </button>
+                        <button onclick="switchLogbookSubTab('logbook')" id="subtab-logbook" class="py-2.5 px-4 font-medium text-sm text-slate-500 hover:text-slate-700">
+                            2. Logbook Pembuangan Sampah Harian (Organik, Anorganik, Residu)
+                        </button>
+                    </div>
+
+                    <!-- SUBTAB 1: AUDIT KEBERSIHAN PER HARI -->
+                    <div id="sec-audit-kebersihan" class="space-y-6">
+                        <div class="overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="bg-slate-100 text-xs uppercase font-semibold text-slate-700">
+                                    <tr>
+                                        <th class="p-3">Hari</th>
+                                        <th class="p-3">1. Label Wadah (20%)</th>
+                                        <th class="p-3">2. Ketepatan Pemilahan (25%)</th>
+                                        <th class="p-3">3. Kebersihan Area (20%)</th>
+                                        <th class="p-3">4. Gerakan BYO (20%)</th>
+                                        <th class="p-3">5. Duta Sampah (15%)</th>
+                                        <th class="p-3 text-center">Skor Harian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-audit-harian" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 1 Week Calculation Result -->
+                        <div class="bg-brand-50 border border-brand-200 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                            <div>
+                                <h4 class="font-bold text-brand-900 text-sm">Kalkulasi Hasil Audit Kebersihan Mingguan</h4>
+                                <p class="text-xs text-brand-700">Rata-rata akumulasi skor dari hari Senin - Jumat dalam 1 Minggu</p>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <div class="text-right">
+                                    <span class="text-xs text-slate-500 block">Total Nilai Akhir Minggu Ini</span>
+                                    <span id="audit-mingguan-score" class="text-2xl font-black text-brand-700">0.0 / 4.0</span>
+                                </div>
+                                <span id="audit-mingguan-predicate" class="bg-brand-600 text-white text-xs px-3 py-1.5 rounded-full font-bold">
+                                    Sangat Baik
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUBTAB 2: LOGBOOK HARIAN SAMPAH (ORGANIK, ANORGANIK, RESIDU) -->
+                    <div id="sec-logbook-sampah" class="space-y-6 hidden">
+                        <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs text-amber-800 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-amber-600"></i>
+                            <span>Fokus Logbook Sampah Harian: Memastikan kebenaran pembuangan sampah terpisah pada 3 wadah (Organik, Anorganik, dan Residu).</span>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-lg border border-slate-200">
+                            <table class="w-full text-sm text-left text-slate-600">
+                                <thead class="bg-slate-100 text-xs uppercase font-semibold text-slate-700">
+                                    <tr>
+                                        <th class="p-3">Hari / Tanggal</th>
+                                        <th class="p-3 text-center">Sampah Organik</th>
+                                        <th class="p-3 text-center">Sampah Anorganik</th>
+                                        <th class="p-3 text-center">Sampah Residu</th>
+                                        <th class="p-3">Catatan / Kendala Harian</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-logbook-harian" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: PENILAIAN BYO INDIVIDU -->
+            <section id="tab-byo" class="tab-content space-y-6 hidden">
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Penilaian Gerakan BYO Individu Siswa</h2>
+                            <p class="text-sm text-slate-500">Monitoring Konsistensi Membawa Tumbler & Wadah Bekal Makan per Siswa</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <select id="byo-rombel-select" onchange="renderBYOTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
+                                <!-- Populated dynamically -->
+                            </select>
+                            <select id="byo-hari-select" onchange="renderBYOTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
+                                <option value="Senin">Hari Senin</option>
+                                <option value="Selasa">Hari Selasa</option>
+                                <option value="Rabu">Hari Rabu</option>
+                                <option value="Kamis">Hari Kamis</option>
+                                <option value="Jumat">Hari Jumat</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats for BYO Class -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-blue-700 block">Membawa Tumbler Minum</span>
+                            <span id="byo-stat-tumbler" class="text-2xl font-bold text-blue-900">0 / 0 Siswa</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-emerald-700 block">Membawa Wadah Bekal Makan</span>
+                            <span id="byo-stat-bekal" class="text-2xl font-bold text-emerald-900">0 / 0 Siswa</span>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl">
+                            <span class="text-xs font-semibold text-indigo-700 block">% Kelulusan BYO Hari Ini</span>
+                            <span id="byo-stat-pct" class="text-2xl font-bold text-indigo-900">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Table Individual BYO Checklist -->
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="bg-slate-100 text-xs uppercase font-semibold text-slate-700">
+                                <tr>
+                                    <th class="p-3 w-12 text-center">No</th>
+                                    <th class="p-3">Nama Siswa</th>
+                                    <th class="p-3 text-center">Bawa Tumbler Botol Minum</th>
+                                    <th class="p-3 text-center">Bawa Wadah Tempat Makan</th>
+                                    <th class="p-3 text-center">Status BYO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-byo-siswa" class="divide-y divide-slate-200 bg-white">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: INTEGRASI 10 MAPEL & PENILAIAN PROYEK PBL (PER KELOMPOK) -->
+            <section id="tab-pbl" class="tab-content space-y-6 hidden">
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Integrasi PBL 10 Mata Pelajaran (Per Kelompok)</h2>
+                            <p class="text-sm text-slate-500">PAI, Pendidikan Pancasila, B. Indo, MTK, IPA, IPS, B. Inggris, PJOK, Seni Rupa, Informatika</p>
+                        </div>
+                        <button onclick="openModalTambahKelompokPBL()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Proyek Kelompok
+                        </button>
+                    </div>
+
+                    <!-- Mapel Filter Bar -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" id="pbl-mapel-pills">
+                        <!-- Mapel pills populated dynamically -->
+                    </div>
+
+                    <!-- Projects List Container -->
+                    <div id="pbl-projects-container" class="space-y-4">
+                        <!-- Cards populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 6: LAPORAN BULANAN & CETAK -->
+            <section id="tab-laporan" class="tab-content space-y-6 hidden">
+                <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm no-print">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Laporan Evaluasi Bulanan & Print Out</h2>
+                            <p class="text-sm text-slate-500">Persentase Capaian per Kelas dan Keseluruhan Sekolah</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <select id="laporan-bulan-select" onchange="renderLaporanBulanan()" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
+                                <option value="7">Juli 2026</option>
+                                <option value="8" selected>Agustus 2026</option>
+                                <option value="9">September 2026</option>
+                                <option value="10">Oktober 2026</option>
+                                <option value="11">November 2026</option>
+                                <option value="12">Desember 2026</option>
+                            </select>
+                            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition">
+                                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Printable Document Area -->
+                <div class="bg-white rounded-xl border border-slate-200 p-8 shadow-sm print-card space-y-6">
+                    <!-- Header Kop Laporan -->
+                    <div class="text-center border-b-2 border-slate-800 pb-4">
+                        <h1 class="text-xl font-bold uppercase tracking-wide">PROGRAM KERJA "KURASAKI" (KURANGI SAMPAH SEKOLAH KITA)</h1>
+                        <h2 class="text-base font-semibold text-slate-700">GERAKAN SEKOLAH PEDULI LINGKUNGAN - SMP PGRI JATIUWUNG</h2>
+                        <p class="text-xs text-slate-500">Alamat: Jl. Gatot Subroto Km 5 Jatiuwung, Kota Tangerang • TA 2026/2027</p>
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs text-slate-600 font-medium">
+                        <span>Laporan Periode Bulan: <strong id="lap-bulan-nama" class="text-slate-900">Agustus 2026</strong></span>
+                        <span>Tanggal Cetak Akhir Bulan: <strong id="lap-tanggal-akhir" class="text-slate-900">31 Agustus 2026</strong></span>
+                    </div>
+
+                    <!-- Summary Table Persentase per Kelas -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left border-collapse border border-slate-300">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-800 uppercase font-semibold">
+                                    <th class="border border-slate-300 p-2 text-center w-8">No</th>
+                                    <th class="border border-slate-300 p-2">Rombel Kelas</th>
+                                    <th class="border border-slate-300 p-2">Wali Kelas</th>
+                                    <th class="border border-slate-300 p-2 text-center">% Partisipasi BYO</th>
+                                    <th class="border border-slate-300 p-2 text-center">% Pemilahan Sampah</th>
+                                    <th class="border border-slate-300 p-2 text-center">% Skor Kebersihan</th>
+                                    <th class="border border-slate-300 p-2 text-center">Status Kelulusan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-laporan-kelas">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                            <tfoot id="tfoot-laporan-total" class="bg-slate-50 font-bold">
+                                <!-- Populated dynamically -->
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Signature Footer (NIP Kosong untuk Kepsek & Koordinator sesuai permintaan) -->
+                    <div class="pt-8 grid grid-cols-2 gap-8 text-xs text-slate-800">
+                        <div class="text-center space-y-16">
+                            <div>
+                                <p>Mengetahui,</p>
+                                <p class="font-bold">Kepala Sekolah SMP PGRI Jatiuwung</p>
+                            </div>
+                            <div>
+                                <p class="font-bold underline">AHMAD DASUKI, S.Pd, M.Pd.I</p>
+                                <p>NIP. ........................................</p>
+                            </div>
+                        </div>
+
+                        <div class="text-center space-y-16">
+                            <div>
+                                <p>Tangerang, <span id="sign-tgl-akhir">31 Agustus 2026</span></p>
+                                <p class="font-bold">Tim Program KURASAKI</p>
+                            </div>
+                            <div>
+                                <p class="font-bold underline"></p>
+                                <p>NIP. ........................................</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL 1: IMPORT EXCEL SISWA -->
+    <div id="modal-import-excel" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="file-spread-sheet" class="w-5 h-5 text-emerald-600"></i> Import Data Siswa dari Excel
+                </h3>
+                <button onclick="closeImportModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Target Rombel Kelas:</label>
+                    <select id="modal-import-rombel" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-medium">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih File Excel (.xlsx / .xls / .csv):</label>
+                    <input type="file" id="import-excel-file" accept=".xlsx, .xls, .csv" class="w-full border border-slate-300 rounded-lg p-2 text-xs">
+                    <p class="text-[11px] text-slate-500 mt-1">Format kolom Excel: <strong>NIS, Nama Siswa, Jenis Kelamin (L/P)</strong></p>
+                </div>
+
+                <!-- Error & Log List Box -->
+                <div id="import-log-box" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-800 max-h-32 overflow-y-auto space-y-1">
+                    <!-- Failed lines list -->
+                </div>
+                <div id="import-success-box" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800 font-medium">
+                    <!-- Success message -->
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t">
+                <button onclick="closeImportModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button onclick="executeImportExcel()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium flex items-center gap-1.5">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> Process & Import
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: TAMBAH / UPLOAD PROYEK PBL -->
+    <div id="modal-pbl-proyek" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-xl max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5 text-brand-600"></i> Tambah Proyek PBL Mapel (Kelompok)
+                </h3>
+                <button onclick="closeModalTambahKelompokPBL()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-pbl-proyek" onsubmit="saveProyekPBL(event)" class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Pilih Mata Pelajaran (10 Mapel):</label>
+                        <select id="pbl-input-mapel" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-medium">
+                            <option value="PAI">1. PAI (Agama)</option>
+                            <option value="Pancasila">2. Pendidikan Pancasila</option>
+                            <option value="Bahasa Indonesia">3. Bahasa Indonesia</option>
+                            <option value="Matematika">4. Matematika</option>
+                            <option value="IPA">5. IPA</option>
+                            <option value="IPS">6. IPS</option>
+                            <option value="Bahasa Inggris">7. Bahasa Inggris</option>
+                            <option value="PJOK">8. PJOK</option>
+                            <option value="Seni Rupa">9. Seni Rupa</option>
+                            <option value="Informatika">10. Informatika</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Pilih Rombel Kelas:</label>
+                        <select id="pbl-input-rombel" onchange="updateMultiSiswaOptions()" class="w-full border border-slate-300 rounded-lg p-2 text-xs font-medium">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nama Kelompok:</label>
+                    <input type="text" id="pbl-input-nama-kelompok" placeholder="Contoh: Kelompok Duta Hijau 1" required class="w-full border border-slate-300 rounded-lg p-2 text-xs">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold text-slate-700">Anggota Siswa (Pilih dari daftar Siswa Rombel):</label>
+                        <span class="text-[10px] text-emerald-700 font-bold" id="pbl-siswa-count">0 siswa terpilih</span>
+                    </div>
+                    
+                    <div class="border border-slate-300 rounded-lg p-2 bg-slate-50 space-y-2">
+                        <input type="text" id="pbl-search-siswa" oninput="filterSiswaPBL()" placeholder="🔍 Cari nama siswa di kelas ini..." class="w-full border border-slate-300 rounded-md p-1.5 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <div id="pbl-siswa-checkbox-list" class="max-h-36 overflow-y-auto space-y-1 pr-1 bg-white p-2 rounded-md border border-slate-200 divide-y divide-slate-100">
+                            <!-- Checkbox daftar siswa dimuat secara otomatis -->
+                        </div>
+                    </div>
+
+                    <textarea id="pbl-input-anggota" rows="2" placeholder="Nama anggota terpilih akan otomatis terisi di sini (atau ketik manual)" required class="w-full border border-slate-300 rounded-lg p-2 text-xs mt-2 bg-slate-50"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Judul Karya / Proyek PBL:</label>
+                    <input type="text" id="pbl-input-judul" placeholder="Contoh: Kompos Takakura & Poster Digital Minimalis" required class="w-full border border-slate-300 rounded-lg p-2 text-xs">
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Upload Berkas Proyek (Foto, Word, atau PDF):</label>
+                    <input type="file" id="pbl-input-file" accept="image/*,.doc,.docx,.pdf" class="w-full border border-slate-300 rounded-lg p-2 text-xs">
+                    <p class="text-[10px] text-slate-400 mt-1">Dapat mengunggah dokumentasi foto, proposal word, atau modul pdf.</p>
+                </div>
+
+                <!-- Rubrik Penilaian Proyek -->
+                <div class="border-t pt-3 space-y-2">
+                    <h4 class="font-bold text-slate-800">Rubrik Penilaian Proyek PBL (Skor 1 - 4)</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-600">Perencanaan Proyek:</label>
+                            <select id="pbl-skor-1" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs">
+                                <option value="4">4 - Sangat Baik</option>
+                                <option value="3" selected>3 - Baik</option>
+                                <option value="2">2 - Cukup</option>
+                                <option value="1">1 - Kurang</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600">Proses & Aksi Nyata:</label>
+                            <select id="pbl-skor-2" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs">
+                                <option value="4">4 - Sangat Baik</option>
+                                <option value="3" selected>3 - Baik</option>
+                                <option value="2">2 - Cukup</option>
+                                <option value="1">1 - Kurang</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600">Kualitas Produk / Karya:</label>
+                            <select id="pbl-skor-3" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs">
+                                <option value="4">4 - Sangat Baik</option>
+                                <option value="3" selected>3 - Baik</option>
+                                <option value="2">2 - Cukup</option>
+                                <option value="1">1 - Kurang</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-600">Penyampaian / Edukasi:</label>
+                            <select id="pbl-skor-4" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs">
+                                <option value="4">4 - Sangat Baik</option>
+                                <option value="3" selected>3 - Baik</option>
+                                <option value="2">2 - Cukup</option>
+                                <option value="1">1 - Kurang</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t">
+                    <button type="button" onclick="closeModalTambahKelompokPBL()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-600">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-medium">
+                        Simpan Proyek
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // MASTER DATA STRUCTURES
+        const LIST_ROMBEL = [
+            // Kelas 7 (7 kelas)
+            { id: '7A', tingkat: '7', wali: 'Sulaiman, S.Pd' },
+            { id: '7B', tingkat: '7', wali: 'Ginanjar Putri Utami, S.Pd' },
+            { id: '7C', tingkat: '7', wali: 'Santi Purnamasari, S.Pd' },
+            { id: '7D', tingkat: '7', wali: 'Lutfi Sari Dewi, S.Pd' },
+            { id: '7E', tingkat: '7', wali: 'Nuryatin, S.Pd' },
+            { id: '7F', tingkat: '7', wali: 'Feriyanto, ST' },
+            { id: '7G', tingkat: '7', wali: 'Nila Kartika, S.Pd' },
+            // Kelas 8 (5 kelas)
+            { id: '8A', tingkat: '8', wali: 'Amilia Ratna Wulan, S.Si' },
+            { id: '8B', tingkat: '8', wali: 'Ahmad Nawasyi, S.Pd' },
+            { id: '8C', tingkat: '8', wali: 'Nugroho Priyo Santoso, S' },
+            { id: '8D', tingkat: '8', wali: 'Desy Rita Darnisa, M.Pd' },
+            { id: '8E', tingkat: '8', wali: 'Ratna Mintarsih, S.Pd.I' },
+            // Kelas 9 (4 kelas)
+            { id: '9A', tingkat: '9', wali: 'Maya Diandini, S.Pd' },
+            { id: '9B', tingkat: '9', wali: 'Dista Alvi Harani, S.Pd' },
+            { id: '9C', tingkat: '9', wali: 'Teguh Rusdiyono, S.Pd' },
+            { id: '9D', tingkat: '9', wali: 'Yaya Mulyani, S.Pd.I' }
+        ];
+
+        const MAPEL_LIST = [
+            'PAI', 'Pancasila', 'Bahasa Indonesia', 'Matematika', 'IPA', 
+            'IPS', 'Bahasa Inggris', 'PJOK', 'Seni Rupa', 'Informatika'
+        ];
+
+        const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+
+        // APP STATE (STORED IN LOCALSTORAGE)
+        let stateSiswa = {};
+        let stateAudit = {};
+        let stateLogbook = {};
+        let stateBYO = {};
+        let statePBL = [];
+
+        let currentActiveMapelPBL = 'PAI';
+
+        // INITIALIZATION ON LOAD
+        window.onload = function() {
+            lucide.createIcons();
+            initDefaultData();
+            populateDropdowns();
+            renderDashboardCharts();
+            renderSiswaTable();
+            loadLogbookData();
+            renderBYOTable();
+            renderPBLMapelPills();
+            renderPBLProjects();
+            renderLaporanBulanan();
+        };
+
+        function initDefaultData() {
+            const storedSiswa = localStorage.getItem('kurasaki_siswa');
+            if (storedSiswa) {
+                stateSiswa = JSON.parse(storedSiswa);
+            } else {
+                // Pre-generate ~30 sample students per rombel
+                LIST_ROMBEL.forEach(r => {
+                    stateSiswa[r.id] = [];
+                    for (let i = 1; i <= 30; i++) {
+                        const nis = `${r.tingkat}026${(i < 10 ? '0' : '') + i}`;
+                        const isFemale = i % 2 === 0;
+                        const nama = `Siswa ${r.id} No ${i}`;
+                        stateSiswa[r.id].push({
+                            nis: nis,
+                            nama: nama,
+                            jk: isFemale ? 'P' : 'L',
+                            rombel: r.id
+                        });
+                    }
+                });
+                saveSiswaState();
+            }
+
+            const storedAudit = localStorage.getItem('kurasaki_audit');
+            if (storedAudit) stateAudit = JSON.parse(storedAudit);
+
+            const storedLogbook = localStorage.getItem('kurasaki_logbook');
+            if (storedLogbook) stateLogbook = JSON.parse(storedLogbook);
+
+            const storedBYO = localStorage.getItem('kurasaki_byo');
+            if (storedBYO) stateBYO = JSON.parse(storedBYO);
+
+            const storedPBL = localStorage.getItem('kurasaki_pbl');
+            if (storedPBL) {
+                statePBL = JSON.parse(storedPBL);
+            } else {
+                // Seed some initial demo PBL group projects
+                statePBL = [
+                    {
+                        id: 'pbl-1',
+                        mapel: 'IPA',
+                        rombel: '7A',
+                        kelompok: 'Duta Hijau 1',
+                        anggota: 'Siswa 7A No 1, Siswa 7A No 2, Siswa 7A No 3',
+                        judul: 'Pembuatan Pupuk Kompos Organik Takakura',
+                        fileName: 'dokumentasi_kompos.jpg',
+                        skor: { s1: 4, s2: 4, s3: 3, s4: 4 }
+                    },
+                    {
+                        id: 'pbl-2',
+                        mapel: 'Informatika',
+                        rombel: '8B',
+                        kelompok: 'Tech Green 8B',
+                        anggota: 'Siswa 8B No 4, Siswa 8B No 5',
+                        judul: 'Poster Kampanye Minim Sampah Digital',
+                        fileName: 'poster_digital.pdf',
+                        skor: { s1: 4, s2: 3, s3: 4, s4: 4 }
+                    }
+                ];
+                savePBLState();
+            }
+        }
+
+        function saveSiswaState() { localStorage.setItem('kurasaki_siswa', JSON.stringify(stateSiswa)); }
+        function saveAuditState() { localStorage.setItem('kurasaki_audit', JSON.stringify(stateAudit)); }
+        function saveLogbookState() { localStorage.setItem('kurasaki_logbook', JSON.stringify(stateLogbook)); }
+        function saveBYOState() { localStorage.setItem('kurasaki_byo', JSON.stringify(stateBYO)); }
+        function savePBLState() { localStorage.setItem('kurasaki_pbl', JSON.stringify(statePBL)); }
+
+        // NAVIGATION TABS SWITCH
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                activeNav.classList.add('bg-brand-600', 'text-white');
+            }
+        }
+
+        function populateDropdowns() {
+            const rombelFilter = document.getElementById('select-rombel-filter');
+            const importRombel = document.getElementById('modal-import-rombel');
+            const logbookRombel = document.getElementById('logbook-rombel-select');
+            const byoRombel = document.getElementById('byo-rombel-select');
+            const pblRombel = document.getElementById('pbl-input-rombel');
+
+            let optionsHtml = '';
+            LIST_ROMBEL.forEach(r => {
+                optionsHtml += `<option value="${r.id}">Kelas ${r.id}</option>`;
+            });
+
+            [rombelFilter, importRombel, logbookRombel, byoRombel, pblRombel].forEach(el => {
+                if (el) el.innerHTML = optionsHtml;
+            });
+        }
+
+        function renderDashboardCharts() {
+            // Chart 1: Reduksi Sampah Tren
+            const ctx1 = document.getElementById('chartReduksi').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+                    datasets: [{
+                        label: '% Reduksi Sampah Plastik & Food Waste',
+                        data: [15, 38.5, 42, 45, 48, 52],
+                        borderColor: '#16a34a',
+                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Chart 2: BYO Participation per Grade
+            const ctx2 = document.getElementById('chartBYO').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Kelas 7 (7 Rombel)', 'Kelas 8 (5 Rombel)', 'Kelas 9 (4 Rombel)'],
+                    datasets: [{
+                        label: '% Siswa Membawa Tumbler & Bekal',
+                        data: [94.2, 91.8, 91.2],
+                        backgroundColor: ['#3b82f6', '#10b981', '#6366f1']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+            });
+        }
+
+        function renderSiswaTable() {
+            const rombelId = document.getElementById('select-rombel-filter').value || '7A';
+            const rombelInfo = LIST_ROMBEL.find(r => r.id === rombelId);
+            
+            document.getElementById('nama-wali-kelas').innerText = rombelInfo ? rombelInfo.wali : '-';
+
+            const tbody = document.getElementById('tbody-siswa');
+            const emptyState = document.getElementById('siswa-empty-state');
+            const list = stateSiswa[rombelId] || [];
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            let html = '';
+            list.forEach((s, idx) => {
+                html += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 text-center text-xs font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="p-3 font-mono text-xs">${s.nis}</td>
+                        <td class="p-3 font-medium text-slate-800">${s.nama}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${s.jk === 'L' ? 'bg-blue-100 text-blue-800' : 'bg-pink-100 text-pink-800'}">${s.jk === 'L' ? 'Laki-Laki' : 'Perempuan'}</span></td>
+                        <td class="p-3 text-xs text-slate-600">Kelas ${s.rombel}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="hapusSiswaIndividu('${rombelId}', ${idx})" class="text-rose-600 hover:text-rose-800 p-1" title="Hapus Siswa">
+                                <i data-lucide="trash" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function clearCurrentRombelSiswa() {
+            const rombelId = document.getElementById('select-rombel-filter').value;
+            if (confirm(`Apakah Anda yakin ingin MENGOSONGKAN seluruh data siswa pada Rombel Kelas ${rombelId}? Data yang dihapus dapat di-import kembali via Excel.`)) {
+                stateSiswa[rombelId] = [];
+                saveSiswaState();
+                renderSiswaTable();
+            }
+        }
+
+        function hapusSiswaIndividu(rombelId, index) {
+            stateSiswa[rombelId].splice(index, 1);
+            saveSiswaState();
+            renderSiswaTable();
+        }
+
+        function openImportModal() {
+            document.getElementById('modal-import-excel').classList.remove('hidden');
+            document.getElementById('import-log-box').classList.add('hidden');
+            document.getElementById('import-success-box').classList.add('hidden');
+            document.getElementById('import-excel-file').value = '';
+        }
+
+        function closeModalImport() {
+            document.getElementById('modal-import-excel').classList.add('hidden');
+        }
+
+        function closeImportModal() { closeModalImport(); }
+
+        function downloadTemplateExcel() {
+            const templateData = [
+                { NIS: '7026001', 'Nama Siswa': 'Ahmad Fauzi', 'Jenis Kelamin': 'L' },
+                { NIS: '7026002', 'Nama Siswa': 'Siti Nurhaliza', 'Jenis Kelamin': 'P' },
+                { NIS: '7026003', 'Nama Siswa': 'Budi Santoso', 'Jenis Kelamin': 'L' }
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Template_Siswa");
+            XLSX.writeFile(wb, "Template_Import_Siswa_KURASAKI.xlsx");
+        }
+
+        function executeImportExcel() {
+            const fileInput = document.getElementById('import-excel-file');
+            const targetRombel = document.getElementById('modal-import-rombel').value;
+            const logBox = document.getElementById('import-log-box');
+            const successBox = document.getElementById('import-success-box');
+
+            logBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('Silakan pilih file Excel terlebih dahulu!');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheet];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (rows.length === 0) {
+                        logBox.innerHTML = '<li>File Excel kosong atau format tidak sesuai.</li>';
+                        logBox.classList.remove('hidden');
+                        return;
+                    }
+
+                    let failedRows = [];
+                    let importedList = [];
+                    let nisSet = new Set((stateSiswa[targetRombel] || []).map(s => String(s.nis)));
+
+                    rows.forEach((row, idx) => {
+                        const lineNum = idx + 2; // Header at row 1
+                        const nis = String(row['NIS'] || row['nis'] || '').trim();
+                        const nama = String(row['Nama Siswa'] || row['Nama'] || row['nama'] || '').trim();
+                        const jk = String(row['Jenis Kelamin'] || row['JK'] || row['jk'] || '').trim().toUpperCase();
+
+                        if (!nis || !nama) {
+                            failedRows.push(`Baris ${lineNum}: NIS atau Nama Siswa kosong.`);
+                        } else if (nisSet.has(nis)) {
+                            failedRows.push(`Baris ${lineNum}: NIS '${nis}' terdeteksi duplikat.`);
+                        } else {
+                            nisSet.add(nis);
+                            importedList.push({
+                                nis: nis,
+                                nama: nama,
+                                jk: jk.startsWith('P') ? 'P' : 'L',
+                                rombel: targetRombel
+                            });
+                        }
+                    });
+
+                    if (importedList.length > 0) {
+                        if (!stateSiswa[targetRombel]) stateSiswa[targetRombel] = [];
+                        stateSiswa[targetRombel] = stateSiswa[targetRombel].concat(importedList);
+                        saveSiswaState();
+                        renderSiswaTable();
+
+                        successBox.innerHTML = `Berhasil mengimpor <strong>${importedList.length}</strong> siswa ke Rombel ${targetRombel}!`;
+                        successBox.classList.remove('hidden');
+                    }
+
+                    if (failedRows.length > 0) {
+                        logBox.innerHTML = '<strong>Daftar Baris Gagal Diimpor:</strong><ul class="list-disc list-inside mt-1">' +
+                            failedRows.map(f => `<li>${f}</li>`).join('') + '</ul>';
+                        logBox.classList.remove('hidden');
+                    }
+
+                } catch (err) {
+                    alert('Gagal membaca file Excel. Pastikan ekstensi .xlsx, .xls, atau .csv');
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        function switchLogbookSubTab(type) {
+            if (type === 'audit') {
+                document.getElementById('sec-audit-kebersihan').classList.remove('hidden');
+                document.getElementById('sec-logbook-sampah').classList.add('hidden');
+                document.getElementById('subtab-audit').className = "py-2.5 px-4 font-medium text-sm border-b-2 border-brand-600 text-brand-600";
+                document.getElementById('subtab-logbook').className = "py-2.5 px-4 font-medium text-sm text-slate-500 hover:text-slate-700";
+            } else {
+                document.getElementById('sec-audit-kebersihan').classList.add('hidden');
+                document.getElementById('sec-logbook-sampah').classList.remove('hidden');
+                document.getElementById('subtab-logbook').className = "py-2.5 px-4 font-medium text-sm border-b-2 border-brand-600 text-brand-600";
+                document.getElementById('subtab-audit').className = "py-2.5 px-4 font-medium text-sm text-slate-500 hover:text-slate-700";
+            }
+        }
+
+        function loadLogbookData() {
+            const rombel = document.getElementById('logbook-rombel-select').value || '7A';
+            const week = document.getElementById('logbook-week-select').value;
+            const key = `${rombel}_${week}`;
+
+            if (!stateAudit[key]) {
+                stateAudit[key] = HARI_LIST.map(h => ({ hari: h, i1: 4, i2: 4, i3: 3, i4: 4, i5: 4 }));
+            }
+            if (!stateLogbook[key]) {
+                stateLogbook[key] = HARI_LIST.map(h => ({ hari: h, organik: true, anorganik: true, residu: true, catatan: '' }));
+            }
+
+            renderAuditTable(key);
+            renderLogbookSampahTable(key);
+        }
+
+        function renderAuditTable(key) {
+            const tbody = document.getElementById('tbody-audit-harian');
+            const data = stateAudit[key];
+            let html = '';
+            let totalWeekScore = 0;
+
+            data.forEach((item, idx) => {
+                // Formula Bobot: i1(20%) + i2(25%) + i3(20%) + i4(20%) + i5(15%)
+                const scoreHarian = (item.i1 * 0.20) + (item.i2 * 0.25) + (item.i3 * 0.20) + (item.i4 * 0.20) + (item.i5 * 0.15);
+                totalWeekScore += scoreHarian;
+
+                html += `
+                    <tr>
+                        <td class="p-3 font-bold text-slate-800 text-xs">Hari ${item.hari}</td>
+                        <td class="p-3">${buildScoreSelect(key, idx, 'i1', item.i1)}</td>
+                        <td class="p-3">${buildScoreSelect(key, idx, 'i2', item.i2)}</td>
+                        <td class="p-3">${buildScoreSelect(key, idx, 'i3', item.i3)}</td>
+                        <td class="p-3">${buildScoreSelect(key, idx, 'i4', item.i4)}</td>
+                        <td class="p-3">${buildScoreSelect(key, idx, 'i5', item.i5)}</td>
+                        <td class="p-3 text-center font-bold text-brand-700 text-xs">${scoreHarian.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            const avgWeek = totalWeekScore / 5;
+            document.getElementById('audit-mingguan-score').innerText = `${avgWeek.toFixed(2)} / 4.0`;
+            
+            let pred = 'Sangat Baik';
+            if (avgWeek < 2.0) pred = 'Kurang';
+            else if (avgWeek < 3.0) pred = 'Cukup';
+            else if (avgWeek < 3.5) pred = 'Baik';
+
+            document.getElementById('audit-mingguan-predicate').innerText = pred;
+        }
+
+        function buildScoreSelect(key, idx, field, currentVal) {
+            return `
+                <select onchange="updateAuditVal('${key}', ${idx}, '${field}', this.value)" class="bg-slate-50 border border-slate-300 rounded p-1 text-xs">
+                    <option value="4" ${currentVal == 4 ? 'selected' : ''}>4 - SB</option>
+                    <option value="3" ${currentVal == 3 ? 'selected' : ''}>3 - B</option>
+                    <option value="2" ${currentVal == 2 ? 'selected' : ''}>2 - C</option>
+                    <option value="1" ${currentVal == 1 ? 'selected' : ''}>1 - K</option>
+                </select>
+            `;
+        }
+
+        function updateAuditVal(key, idx, field, val) {
+            stateAudit[key][idx][field] = parseFloat(val);
+            saveAuditState();
+            renderAuditTable(key);
+        }
+
+        function renderLogbookSampahTable(key) {
+            const tbody = document.getElementById('tbody-logbook-harian');
+            const data = stateLogbook[key];
+            let html = '';
+
+            data.forEach((item, idx) => {
+                html += `
+                    <tr>
+                        <td class="p-3 font-bold text-slate-800 text-xs">Hari ${item.hari}</td>
+                        <td class="p-3 text-center">
+                            <input type="checkbox" ${item.organik ? 'checked' : ''} onchange="updateLogbookVal('${key}', ${idx}, 'organik', this.checked)" class="w-4 h-4 text-brand-600 rounded">
+                            <span class="text-xs ml-1 font-medium ${item.organik ? 'text-emerald-700' : 'text-rose-600'}">${item.organik ? 'Benar' : 'Salah'}</span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="checkbox" ${item.anorganik ? 'checked' : ''} onchange="updateLogbookVal('${key}', ${idx}, 'anorganik', this.checked)" class="w-4 h-4 text-brand-600 rounded">
+                            <span class="text-xs ml-1 font-medium ${item.anorganik ? 'text-emerald-700' : 'text-rose-600'}">${item.anorganik ? 'Benar' : 'Salah'}</span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="checkbox" ${item.residu ? 'checked' : ''} onchange="updateLogbookVal('${key}', ${idx}, 'residu', this.checked)" class="w-4 h-4 text-brand-600 rounded">
+                            <span class="text-xs ml-1 font-medium ${item.residu ? 'text-emerald-700' : 'text-rose-600'}">${item.residu ? 'Benar' : 'Salah'}</span>
+                        </td>
+                        <td class="p-3">
+                            <input type="text" value="${item.catatan || ''}" onchange="updateLogbookVal('${key}', ${idx}, 'catatan', this.value)" placeholder="Catatan Duta Sampah..." class="w-full border border-slate-300 rounded p-1 text-xs">
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function updateLogbookVal(key, idx, field, val) {
+            stateLogbook[key][idx][field] = val;
+            saveLogbookState();
+            renderLogbookSampahTable(key);
+        }
+
+        function renderBYOTable() {
+            const rombel = document.getElementById('byo-rombel-select').value || '7A';
+            const hari = document.getElementById('byo-hari-select').value || 'Senin';
+            const key = `${rombel}_${hari}`;
+
+            const siswaList = stateSiswa[rombel] || [];
+            if (!stateBYO[key]) stateBYO[key] = {};
+
+            const tbody = document.getElementById('tbody-byo-siswa');
+            let html = '';
+            let countTumbler = 0;
+            let countBekal = 0;
+
+            siswaList.forEach((s, idx) => {
+                const item = stateBYO[key][s.nis] || { tumbler: true, bekal: true };
+                if (item.tumbler) countTumbler++;
+                if (item.bekal) countBekal++;
+
+                const isComplete = item.tumbler && item.bekal;
+
+                html += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 text-center text-xs text-slate-500">${idx + 1}</td>
+                        <td class="p-3 font-medium text-slate-800 text-xs">${s.nama} <span class="text-slate-400">(${s.nis})</span></td>
+                        <td class="p-3 text-center">
+                            <input type="checkbox" ${item.tumbler ? 'checked' : ''} onchange="updateBYOVal('${key}', '${s.nis}', 'tumbler', this.checked)" class="w-4 h-4 text-blue-600 rounded">
+                        </td>
+                        <td class="p-3 text-center">
+                            <input type="checkbox" ${item.bekal ? 'checked' : ''} onchange="updateBYOVal('${key}', '${s.nis}', 'bekal', this.checked)" class="w-4 h-4 text-emerald-600 rounded">
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isComplete ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${isComplete ? 'Lengkap (BYO)' : 'Tidak Lengkap'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            const totalSiswa = siswaList.length;
+            document.getElementById('byo-stat-tumbler').innerText = `${countTumbler} / ${totalSiswa} Siswa`;
+            document.getElementById('byo-stat-bekal').innerText = `${countBekal} / ${totalSiswa} Siswa`;
+
+            const pct = totalSiswa > 0 ? (((countTumbler + countBekal) / (totalSiswa * 2)) * 100).toFixed(1) : 0;
+            document.getElementById('byo-stat-pct').innerText = `${pct}%`;
+        }
+
+        function updateBYOVal(key, nis, field, val) {
+            if (!stateBYO[key][nis]) stateBYO[key][nis] = { tumbler: true, bekal: true };
+            stateBYO[key][nis][field] = val;
+            saveBYOState();
+            renderBYOTable();
+        }
+
+        function renderPBLMapelPills() {
+            const container = document.getElementById('pbl-mapel-pills');
+            let html = '';
+            MAPEL_LIST.forEach(m => {
+                const isActive = m === currentActiveMapelPBL;
+                html += `
+                    <button onclick="selectPBLMapel('${m}')" class="p-2 rounded-lg text-xs font-semibold text-center transition ${isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        ${m}
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function selectPBLMapel(m) {
+            currentActiveMapelPBL = m;
+            renderPBLMapelPills();
+            renderPBLProjects();
+        }
+
+        function renderPBLProjects() {
+            const container = document.getElementById('pbl-projects-container');
+            const filtered = statePBL.filter(p => p.mapel === currentActiveMapelPBL);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+                        Belum ada proyek kelompok untuk mata pelajaran <strong>${currentActiveMapelPBL}</strong>. Klik "Tambah Proyek Kelompok" untuk menambahkan karya.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach((p, idx) => {
+                const totalScore = ((p.skor.s1 + p.skor.s2 + p.skor.s3 + p.skor.s4) / 16) * 100;
+                html += `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-brand-100 text-brand-800 text-[10px] font-bold px-2 py-0.5 rounded">Kelas ${p.rombel}</span>
+                                <h4 class="font-bold text-slate-900 text-sm">${p.kelompok}</h4>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-700">${p.judul}</p>
+                            <p class="text-xs text-slate-500">Anggota: ${p.anggota}</p>
+                            ${p.fileName ? `<p class="text-[11px] text-blue-600 font-medium flex items-center gap-1"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Berkas: ${p.fileName}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-right">
+                                <span class="text-[11px] text-slate-400 block">Nilai Akhir Proyek</span>
+                                <span class="text-lg font-bold text-brand-700">${totalScore.toFixed(0)} / 100</span>
+                            </div>
+                            <button onclick="hapusProyekPBL('${p.id}')" class="text-rose-600 hover:text-rose-800 p-1">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function openModalTambahKelompokPBL() {
+            document.getElementById('modal-pbl-proyek').classList.remove('hidden');
+            document.getElementById('pbl-input-mapel').value = currentActiveMapelPBL;
+            document.getElementById('pbl-input-anggota').value = '';
+            updateMultiSiswaOptions();
+        }
+
+        function updateMultiSiswaOptions() {
+            const selectedRombel = document.getElementById('pbl-input-rombel').value || '7A';
+            const container = document.getElementById('pbl-siswa-checkbox-list');
+            const list = stateSiswa[selectedRombel] || [];
+            
+            document.getElementById('pbl-search-siswa').value = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-slate-400 p-2 italic">Belum ada siswa terdaftar di Rombel ${selectedRombel}. Silakan unggah siswa terlebih dahulu di menu Data Siswa.</p>`;
+                document.getElementById('pbl-siswa-count').innerText = '0 siswa terpilih';
+                return;
+            }
+
+            renderPBLSiswaCheckboxes(list);
+        }
+
+        function renderPBLSiswaCheckboxes(list) {
+            const container = document.getElementById('pbl-siswa-checkbox-list');
+            const currentAnggotaText = document.getElementById('pbl-input-anggota').value;
+            const selectedNames = currentAnggotaText.split(',').map(s => s.trim()).filter(Boolean);
+
+            let html = '';
+            list.forEach(s => {
+                const isChecked = selectedNames.includes(s.nama);
+                html += `
+                    <label class="flex items-center gap-2 p-1 hover:bg-emerald-50 rounded cursor-pointer text-xs transition">
+                        <input type="checkbox" value="${s.nama}" ${isChecked ? 'checked' : ''} onchange="onSiswaPBLCheckboxChange()" class="pbl-siswa-cb text-brand-600 rounded w-4 h-4 focus:ring-brand-500">
+                        <span class="font-medium text-slate-800">${s.nama}</span>
+                        <span class="text-[10px] text-slate-400 font-mono ml-auto">NIS: ${s.nis}</span>
+                    </label>
+                `;
+            });
+            container.innerHTML = html;
+            updatePBLSiswaCount();
+        }
+
+        function filterSiswaPBL() {
+            const query = document.getElementById('pbl-search-siswa').value.toLowerCase();
+            const selectedRombel = document.getElementById('pbl-input-rombel').value || '7A';
+            const list = stateSiswa[selectedRombel] || [];
+            const filtered = list.filter(s => s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query));
+            renderPBLSiswaCheckboxes(filtered);
+        }
+
+        function onSiswaPBLCheckboxChange() {
+            const checkboxes = document.querySelectorAll('.pbl-siswa-cb:checked');
+            const selectedNames = Array.from(checkboxes).map(cb => cb.value);
+            document.getElementById('pbl-input-anggota').value = selectedNames.join(', ');
+            updatePBLSiswaCount();
+        }
+
+        function updatePBLSiswaCount() {
+            const currentText = document.getElementById('pbl-input-anggota').value;
+            const count = currentText.split(',').map(s => s.trim()).filter(Boolean).length;
+            document.getElementById('pbl-siswa-count').innerText = `${count} siswa terpilih`;
+        }
+
+        function closeModalTambahKelompokPBL() {
+            document.getElementById('modal-pbl-proyek').classList.add('hidden');
+        }
+
+        function saveProyekPBL(e) {
+            e.preventDefault();
+            const mapel = document.getElementById('pbl-input-mapel').value;
+            const rombel = document.getElementById('pbl-input-rombel').value;
+            const kelompok = document.getElementById('pbl-input-nama-kelompok').value;
+            const anggota = document.getElementById('pbl-input-anggota').value;
+            const judul = document.getElementById('pbl-input-judul').value;
+            const fileInput = document.getElementById('pbl-input-file');
+            
+            const fileName = fileInput.files.length > 0 ? fileInput.files[0].name : '';
+
+            const s1 = parseInt(document.getElementById('pbl-skor-1').value);
+            const s2 = parseInt(document.getElementById('pbl-skor-2').value);
+            const s3 = parseInt(document.getElementById('pbl-skor-3').value);
+            const s4 = parseInt(document.getElementById('pbl-skor-4').value);
+
+            const newProyek = {
+                id: 'pbl-' + Date.now(),
+                mapel, rombel, kelompok, anggota, judul, fileName,
+                skor: { s1, s2, s3, s4 }
+            };
+
+            statePBL.push(newProyek);
+            savePBLState();
+            closeModalTambahKelompokPBL();
+            renderPBLProjects();
+        }
+
+        function hapusProyekPBL(id) {
+            statePBL = statePBL.filter(p => p.id !== id);
+            savePBLState();
+            renderPBLProjects();
+        }
+
+        function renderLaporanBulanan() {
+            const bulanVal = parseInt(document.getElementById('laporan-bulan-select').value); // 7 to 12
+            const monthNames = ["", "", "", "", "", "", "", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const monthName = monthNames[bulanVal];
+
+            // Calculate last day of the selected month in year 2026
+            const lastDay = new Date(2026, bulanVal, 0).getDate();
+            const dateStr = `${lastDay} ${monthName} 2026`;
+
+            document.getElementById('lap-bulan-nama').innerText = `${monthName} 2026`;
+            document.getElementById('lap-tanggal-akhir').innerText = dateStr;
+            document.getElementById('sign-tgl-akhir').innerText = dateStr;
+
+            const tbody = document.getElementById('tbody-laporan-kelas');
+            let html = '';
+
+            let totalBYO = 0;
+            let totalPemilahan = 0;
+            let totalKebersihan = 0;
+
+            LIST_ROMBEL.forEach((r, idx) => {
+                // Mock calculation per class for monthly percentages
+                const byoPct = Math.min(100, 85 + (idx % 12));
+                const pemilahanPct = Math.min(100, 88 + (idx % 10));
+                const kebersihanPct = Math.min(100, 82 + (idx % 15));
+
+                totalBYO += byoPct;
+                totalPemilahan += pemilahanPct;
+                totalKebersihan += kebersihanPct;
+
+                html += `
+                    <tr>
+                        <td class="border border-slate-300 p-2 text-center font-medium">${idx + 1}</td>
+                        <td class="border border-slate-300 p-2 font-bold">Kelas ${r.id}</td>
+                        <td class="border border-slate-300 p-2">${r.wali}</td>
+                        <td class="border border-slate-300 p-2 text-center font-semibold text-blue-700">${byoPct.toFixed(1)}%</td>
+                        <td class="border border-slate-300 p-2 text-center font-semibold text-emerald-700">${pemilahanPct.toFixed(1)}%</td>
+                        <td class="border border-slate-300 p-2 text-center font-semibold text-brand-700">${kebersihanPct.toFixed(1)}%</td>
+                        <td class="border border-slate-300 p-2 text-center font-bold text-emerald-800">LULUS / BAIK</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+
+            const count = LIST_ROMBEL.length;
+            const avgBYO = totalBYO / count;
+            const avgPemilahan = totalPemilahan / count;
+            const avgKebersihan = totalKebersihan / count;
+
+            document.getElementById('tfoot-laporan-total').innerHTML = `
+                <tr>
+                    <td colspan="3" class="border border-slate-300 p-2 text-right uppercase">Rata-Rata Keseluruhan Sekolah:</td>
+                    <td class="border border-slate-300 p-2 text-center text-blue-800 font-extrabold text-sm">${avgBYO.toFixed(1)}%</td>
+                    <td class="border border-slate-300 p-2 text-center text-emerald-800 font-extrabold text-sm">${avgPemilahan.toFixed(1)}%</td>
+                    <td class="border border-slate-300 p-2 text-center text-brand-800 font-extrabold text-sm">${avgKebersihan.toFixed(1)}%</td>
+                    <td class="border border-slate-300 p-2 text-center text-emerald-900 font-extrabold">SANGAT BAIK</td>
+                </tr>
+            `;
+        }
+    </script>
+</body>
+</html>
